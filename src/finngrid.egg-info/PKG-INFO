@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: finngrid
+Version: 0.1.0
+Summary: Base PyTorch with uv
+Requires-Python: >=3.10
+Requires-Dist: numpy
+Requires-Dist: matplotlib
+Requires-Dist: jupyter
+Requires-Dist: jsonlines>=4.0.0
+Requires-Dist: seaborn>=0.13.2
+Requires-Dist: scikit-learn>=1.7.2
+Requires-Dist: pandas>=2.0
+Requires-Dist: fastapi>=0.95.0
+Requires-Dist: uvicorn[standard]>=0.22.0
+Requires-Dist: prometheus-client>=0.16.0
+Requires-Dist: requests>=2.31.0
+Requires-Dist: joblib>=1.3.0
+Provides-Extra: ml
+Requires-Dist: torch; extra == "ml"
+Requires-Dist: torchvision; extra == "ml"
+Requires-Dist: torchaudio; extra == "ml"
+Requires-Dist: transformers; extra == "ml"
+Requires-Dist: datasets; extra == "ml"

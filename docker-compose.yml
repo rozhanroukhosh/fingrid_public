@@ -1,0 +1,101 @@
+version: "3.8"
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      - ${HOST_DATA_DIR}:/data
+
+  fetcher:
+    build:
+      context: .
+      dockerfile: services/fetcher/Dockerfile
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      - ${HOST_DATA_DIR}:/data
+    env_file:
+      - .env
+
+  processor:
+    build:
+      context: .
+      dockerfile: services/processor/Dockerfile
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      - ${HOST_DATA_DIR}:/data
+    env_file:
+      - .env
+
+  trainer:
+    build:
+      context: .
+      dockerfile: services/trainer/Dockerfile
+    environment:
+      - APP_DIR=/app
+    volumes:
+      - ${HOST_DATA_DIR}:/data
+      - "./:/app"
+
+  realtime:
+    build:
+      context: .
+      dockerfile: services/realtime/Dockerfile
+    environment:
+      - DATA_DIR=/real_time_data
+
+  realtime_scheduler:
+    build:
+      context: .
+      dockerfile: services/realtime_scheduler/Dockerfile
+    environment:
+      - SCHEDULE_INTERVAL_SECONDS=900
+      - REALTIME_URL=http://realtime:8004/run
+    depends_on:
+      - realtime
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  node_exporter:
+    image: quay.io/prometheus/node-exporter:latest
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    ports:
+      - "9100:9100"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:9.5.7
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+
+networks:
+  default:
+    name: fingrid_net
+
+volumes:
+  grafana_data:

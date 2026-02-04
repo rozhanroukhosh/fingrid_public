@@ -1,0 +1,2 @@
+# fingrid
+ Instantaneous net power of bids activated on the mFRR energy market. The total power of activated bids when the balancing trade is recorded. The value is published approximately one hour after recording. In the data, a positive value means upward adjustment, i.e., an increase in production or a decrease in consumption, and a negative value means downward adjustment, i.e., a decrease in production or an increase in consumption.",
